@@ -1,0 +1,300 @@
+你是一个资深 Python 工程师，请帮我在当前目录创建一个「AI短视频内容生成工作流项目」（Python 版本），用于给我输出“可直接拿去做视频”的素材文件。
+
+# 🎯 项目目标（最新改动版）
+我不需要自动生成视频，也不需要自动配音。
+请把重点放在：
+1）Claude 生成主题 + 字幕脚本（强情绪、可口播）
+2）Claude 生成 Sora 提示词（两段式，强画面感、电影感）
+其余为辅助输出：发布文案、标签、日语语音文本（仅文本文件，不做TTS）
+
+我使用的是 AWS Bedrock 上的 Claude：请用 boto3 的 bedrock-runtime 调用模型，凭证来自本机 AWS Profile（default）/默认凭证链，Region 为 us-east-2，不使用 Anthropic/OpenAI API Key。
+
+---
+
+# ✅ 最终要输出的文件（全部在 output/）
+必须生成以下文件：
+
+1) output/YYYY-MM-DD/script_package.txt
+- 内容包含：主题、分类、关键词、字幕脚本（JP+ZH）
+- 用清晰分隔符分段
+- 这是“1)主题+字幕脚本”的核心输出
+
+2) output/YYYY-MM-DD/sora_prompts.txt
+
+- Sora prompts 必须按「2个分镜 × 每个分镜2层prompt（概念+细化）」结构输出：
+
+格式如下（必须严格一致）：
+
+[Shot 1 - Prompt A (Concept)]
+<英文 prompt>
+
+[Shot 1 - Prompt B (Detailed)]
+<英文 prompt（基于 Prompt A 细化，不能改变场景）>
+
+[Shot 2 - Prompt A (Concept)]
+<英文 prompt>
+
+[Shot 2 - Prompt B (Detailed)]
+<英文 prompt（基于 Prompt A 细化，不能改变场景）>
+
+---
+
+# 🎯 核心要求（必须遵守）
+
+1. 共 4 条 prompt：
+   - 2 个分镜（Shot 1 / Shot 2）
+   - 每个分镜 2 条（A=概念版，B=细化版）
+
+2. Shot 1 与 Shot 2：
+   - 必须是两个“独立镜头”（不同场景或不同时间）
+   - 但人物一致、风格一致、情绪一致或递进
+   - 可以拼接成一个完整视频
+
+3. Prompt A（Concept）：
+   - 提供清晰画面基础（人物 / 场景 / 动作 / 情绪 / 镜头）
+   - 不需要过度细节
+
+4. Prompt B（Detailed）：
+   - 必须基于同一个分镜的 Prompt A
+   - 只能“增加细节”，不能改变：
+     - 场景
+     - 人物
+     - 镜头意图
+   - 必须补充：
+     - 镜头运动（camera movement）
+     - 光影（lighting）
+     - 质感（texture / film grain / depth of field）
+     - 环境细节（雨、水、城市、室内物件等）
+
+---
+
+# ✍️ 每个 prompt 必须包含
+
+- 人物（who）
+- 场景（where）
+- 动作（what）
+- 情绪（feeling）
+- 镜头语言（camera）
+- 光影（lighting）
+
+风格统一：
+- cinematic
+- realistic
+- emotional
+
+---
+
+# ⚠️ 强制规则
+
+- 每条 prompt 必须为英文
+- 每条 prompt 结尾必须加：
+with ambient sound
+
+- 不允许出现：
+  - continue from previous
+  - same as above
+  - based on previous scene
+
+---
+
+# 📌 这是整个系统最重要的输出之一（优先保证质量）
+
+
+3) output/YYYY-MM-DD/social_copy.txt
+- 输出两套文案：Douyin 与 小红书
+- Douyin：标题(1句) + 正文(2-4句) + 互动CTA(1句)
+- 小红书：标题(更生活化) + 正文(2-4句) + 互动CTA(1句)
+- 语气强情绪、强共鸣、适合情感类账号
+
+4) output/YYYY-MM-DD/tags.txt
+- 同时输出：
+  - tags_list（8-12个，数组形式）
+  - tags_text（拼接字符串形式，带#）
+- 覆盖：情绪关键词 + 分类关键词 + 泛流量标签
+
+5) output/YYYY-MM-DD/tts_text.txt
+- 仅保存日语语音文本（用于我后续拿去Ondoku3或其他TTS）
+- 内容：把日语字幕（jp_lines）拼成适合朗读的一段（中间可用短停顿符号、但不要太复杂）
+- 不要生成 mp3，不要调用 Ondoku3
+
+6) output/script.json
+- 生成完整 JSON，字段必须严格如下：
+{
+  "theme": "",
+  "category": "",
+  "keywords": [],
+  "jp_lines": [],
+  "zh_lines": [],
+  "sora_prompt_part1": "",
+  "sora_prompt_part2": "",
+  "douyin_copy": {"title":"","content":"","cta":""},
+  "xhs_copy": {"title":"","content":"","cta":""},
+  "tags_list": [],
+  "tags_text": ""
+}
+
+---
+
+# 🧠 情绪化选题系统（当用户不输入主题时）
+当命令行不传主题参数：
+从以下方向随机选择一个方向，并生成一个具体主题（短视频标题级）：
+
+1. 关系与情感：恋爱 / 暧昧 / 分手 / 疏远
+2. 自我成长 & 清醒认知：清醒 / 成长 / 自尊
+3. 孤独 & 情绪低谷：emo / 孤独 / 内耗
+4. 现实压力（打工人）：工作 / 焦虑 / 现实
+5. 自尊 & 边界感（女性向）：自爱 / 边界 / 不讨好
+6. 错过 & 人性看清：遗憾 / 看清 / 后知后觉
+
+选题要求：
+- 强情绪、强共鸣、可口播（10-20秒）
+输出：theme / category / keywords
+
+---
+
+# 🧩 Claude 内容生成规则（重点强化 1 和 2）
+使用 OpenAI API（从 .env 读取 OPENAI_API_KEY），生成以下内容：
+
+## 1) 字幕脚本（JP + ZH）
+- 日语 jp_lines：1-4句，略伤感，适合口播
+- 中文 zh_lines：对应翻译，但更情绪化、短句
+- 注意：总行数最多 4 行（JP+ZH合起来不要超过4行展示效果）
+- 每行不超过20字（中文/日文都尽量短）
+
+## 2)  🎬 Sora Prompt 生成（分镜×细化版本，必须严格遵守）
+
+请基于同一个主题生成「两个独立分镜 Shot1 / Shot2」。
+每个分镜必须生成「两条 prompt」：
+
+- prompt_a：该分镜的“概念版/粗稿”（信息完整但不要过度堆细节）
+- prompt_b：该分镜的“细化版/精稿”（必须基于同一分镜的 prompt_a 进行细化扩写，补充更多细节与镜头语言）
+
+⚠️ 注意：这里的“两条 prompt”不是备选镜头，不是两个不同画面。
+prompt_b 必须是在 prompt_a 的基础上细化，而不是换场景/换人物/换镜头意图。
+
+---
+
+# ✅ 最终输出结构（必须严格按此字段输出）
+
+sora_shot_1_prompt_a:
+sora_shot_1_prompt_b:
+
+sora_shot_2_prompt_a:
+sora_shot_2_prompt_b:
+
+---
+
+# 🎥 分镜要求
+
+## Shot 1（开场镜头）
+- 用于建立情绪与场景（孤独/失落/清醒/压抑等）
+- 要有明确人物设定（同一个主角贯穿 Shot1 & Shot2）
+- prompt_a：给出核心画面（who/where/what/feeling/camera）
+- prompt_b：在不改变核心画面的前提下，加入更丰富的细节（lighting/texture/weather/camera movement/sound cues）
+
+## Shot 2（延续镜头）
+- 独立镜头（与 Shot1 不同场景或不同时间点），用于情绪延续或轻微变化（更清醒/更崩溃/更释然）
+- 同一个人物设定
+- prompt_a：核心画面
+- prompt_b：细化扩写（不改变镜头意图）
+
+---
+
+# 🔧 Prompt 写作要求（每条 prompt 都必须满足）
+
+每条 prompt 必须是英文，并且包含：
+- 人物（who）
+- 场景（where）
+- 动作（what）
+- 情绪（feeling）
+- 镜头语言（camera：close-up / wide shot / tracking / handheld / slow pan 等）
+- 光影（lighting：neon / soft natural light / low-key / rim light 等）
+- 风格统一：cinematic, realistic, emotional
+
+⚠️ 每条 prompt 结尾必须加：
+with ambient sound
+
+---
+
+# ✅ 细化规则（非常重要）
+
+对于每个分镜：
+- prompt_b 必须保持与 prompt_a 相同的：
+  - 人物（同一个主角）
+  - 场景（同一地点/同一时间段的同一镜头意图）
+  - 镜头意图（同一个镜头目的）
+- prompt_b 只能“加细节”，不能“换画面”
+- 细化内容优先补充：
+  - 更具体的镜头运动（例如：slow dolly-in / gentle handheld sway）
+  - 更具体的光影与色温（例如：cool neon reflections, soft diffused window light）
+  - 具体动作细节（例如：fingers trembling, exhale visible in cold air）
+  - 画面质感（film grain, shallow depth of field, bokeh）
+  - 环境细节（rain streaks, distant traffic, room clutter）
+
+---
+
+# ❌ 禁止项
+
+- Shot1 与 Shot2 不能是同一个场景的重复描述（要两个独立镜头）
+- prompt_b 不能变成另一个不同镜头
+- 不要写“continue from previous”或“same as above”
+- 不能输出超过这四条 prompt（只要 2 shots × 2 prompts）
+
+## 3) 发布文案（抖音 / 小红书）
+- Douyin：title / content / cta
+- XHS：title / content / cta
+
+## 4) 标签
+- tags_list 8-12个
+- tags_text #标签拼接
+
+## 5) 日语语音文本
+- tts_text：将 jp_lines 合并成一段朗读文本，适当加入停顿（例如「、」），但不要加中文
+
+---
+
+# 📁 项目结构（必须生成完整可运行代码）
+- pyproject.toml
+- .env.example
+- README.md
+- generate.py
+- services/
+  - claude.py
+  - topic_picker.py
+  - writer.py
+- output/（自动生成输出文件）
+
+说明：
+- generate.py 负责串联流程：
+  - 解析命令行主题
+  - 若无主题 -> topic_picker 生成主题
+  - 调用 claude 生成完整内容 JSON
+  - writer.py 输出上述 5 个 txt 文件 + script.json
+
+---
+
+# ⚙️ 技术要求
+- Python 3.10+
+- python-dotenv
+- openai 官方 SDK
+- 不要写死 API Key，必须读取 .env
+- 代码模块解耦，可扩展
+- 错误处理清晰：无 key / API失败 / JSON解析失败要有友好提示
+- 默认模型可写为环境变量 OPENAI_MODEL（不提供则给一个合理默认）
+
+---
+
+# 🚀 使用方式
+python generate.py "分手后的清醒"
+或
+python generate.py
+
+---
+
+# ⚠️ 输出要求（非常重要）
+- 必须生成完整项目代码：所有文件内容完整，不要省略
+- 不要生成示例片段，要能直接运行
+- 不要自动调用 Sora / 不要生成 video.mp4
+- 不要调用 Ondoku3 / 不生成音频文件
+- 重点保证：script_package.txt 和 sora_prompts.txt 输出质量（强共鸣 + 强画面）
+- 不要解释，直接生成代码

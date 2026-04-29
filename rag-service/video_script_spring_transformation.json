@@ -1,0 +1,43 @@
+{
+  "theme": "春天来了，你准备好蜕变了吗",
+  "duration": 15,
+  "type": "励志向上",
+  "scenes": [
+    {
+      "timeRange": "0-3秒",
+      "visual": "春日阳光透过嫩绿枝叶",
+      "text": "春天来了",
+      "textLength": 4
+    },
+    {
+      "timeRange": "4-7秒",
+      "visual": "花苞绽放的延时摄影",
+      "text": "万物复苏",
+      "textLength": 4
+    },
+    {
+      "timeRange": "8-11秒",
+      "visual": "蝴蝶破茧而出",
+      "text": "你准备好蜕变了吗？",
+      "textLength": 9
+    },
+    {
+      "timeRange": "12-15秒",
+      "visual": "充满活力的人物剪影迎向朝阳",
+      "text": "新的开始，就是现在！",
+      "textLength": 9
+    }
+  ],
+  "summary": {
+    "totalWords": 22,
+    "tone": "激励向上、简洁有力",
+    "rhythm": "每3-4秒一个核心信息点",
+    "emotionalProgression": "观察→觉醒→行动"
+  },
+  "metadata": {
+    "createdAt": "2026-02-26",
+    "scriptType": "short-form-video",
+    "language": "zh-CN",
+    "targetPlatform": ["抖音", "快手", "小红书"]
+  }
+}

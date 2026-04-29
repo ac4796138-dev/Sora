@@ -1,0 +1,214 @@
+{
+  "evaluation_criteria": {
+    "subject_dominance": {
+      "weight": 1.0,
+      "description": "景观/建筑主导性评分",
+      "keywords": {
+        "landscape_shots": [
+          "wide shot",
+          "aerial view",
+          "panoramic",
+          "landscape shot",
+          "cinematic shot",
+          "long shot",
+          "establishing shot",
+          "drone shot",
+          "ultra-wide shot"
+        ],
+        "architecture": [
+          "building",
+          "tower",
+          "architecture",
+          "museum",
+          "palace",
+          "cathedral",
+          "skyscraper",
+          "temple",
+          "bridge",
+          "monument",
+          "plaza",
+          "courtyard"
+        ],
+        "landscape_descriptors": [
+          "vast",
+          "expansive",
+          "towering",
+          "sprawling",
+          "majestic"
+        ]
+      }
+    },
+
+    "cinematic_style": {
+      "weight": 1.0,
+      "description": "电影风格表现力评分",
+      "keywords": {
+        "cinematic": [
+          "cinematic",
+          "dramatic",
+          "golden hour",
+          "blue hour",
+          "atmospheric",
+          "moody",
+          "epic",
+          "majestic",
+          "breathtaking",
+          "spectacular"
+        ],
+        "lighting": ["lighting", "light", "shadow", "illumination", "glow"],
+        "composition": [
+          "composition",
+          "framing",
+          "perspective",
+          "angle",
+          "symmetry"
+        ]
+      }
+    },
+
+    "quality_standards": {
+      "weight": 1.0,
+      "description": "质量标准 (无不良元素)",
+      "keywords": {
+        "unwanted_elements": [
+          "face",
+          "facial",
+          "person",
+          "people",
+          "crowd",
+          "human",
+          "figure",
+          "silhouette",
+          "walking",
+          "standing",
+          "moving",
+          "portrait"
+        ],
+        "quality_indicators": [
+          "sharp",
+          "detailed",
+          "crisp",
+          "clear",
+          "high resolution",
+          "4K",
+          "8K",
+          "professional",
+          "pristine",
+          "perfect",
+          "immaculate"
+        ]
+      }
+    },
+
+    "visual_clarity": {
+      "weight": 1.0,
+      "description": "视觉清晰度评分",
+      "keywords": {
+        "technical_specs": [
+          "4k",
+          "8k",
+          "high resolution",
+          "detailed",
+          "sharp",
+          "crisp"
+        ],
+        "professional_terms": [
+          "bokeh",
+          "depth of field",
+          "exposure",
+          "focal length"
+        ]
+      }
+    },
+
+    "emotional_tone": {
+      "weight": 1.0,
+      "description": "情感调性 (励志向上)",
+      "keywords": {
+        "emotional": [
+          "inspiring",
+          "uplifting",
+          "hopeful",
+          "serene",
+          "peaceful",
+          "magnificent",
+          "awe-inspiring",
+          "transcendent",
+          "sublime",
+          "ethereal",
+          "divine"
+        ],
+        "atmosphere": ["atmosphere", "mood", "feeling", "energy", "vibe"],
+        "warm_colors": ["golden", "warm", "soft", "gentle", "radiant"]
+      }
+    }
+  },
+
+  "scoring_thresholds": {
+    "excellent": 4.5,
+    "good": 3.5,
+    "acceptable": 2.5,
+    "needs_improvement": 1.5,
+    "poor": 1.0
+  },
+
+  "project_standards": {
+    "min_prompt_length": 20,
+    "max_prompt_length": 200,
+    "required_elements": [
+      "shot_type",
+      "location_description",
+      "lighting_description"
+    ],
+    "forbidden_elements": ["人物特写", "面部细节", "人群描述"]
+  },
+
+  "cultural_contexts": {
+    "tokyo": {
+      "required_keywords": ["tokyo", "japan", "japanese"],
+      "cultural_elements": [
+        "traditional",
+        "modern",
+        "zen",
+        "harmony",
+        "minimalism",
+        "cherry blossom",
+        "temple",
+        "shrine"
+      ]
+    },
+    "western": {
+      "required_keywords": [
+        "new york",
+        "california",
+        "chicago",
+        "italy",
+        "paris",
+        "london"
+      ],
+      "cultural_elements": [
+        "architecture",
+        "classical",
+        "renaissance",
+        "modern",
+        "urban",
+        "metropolitan",
+        "historical"
+      ]
+    }
+  },
+
+  "output_formats": {
+    "console": {
+      "show_scores": true,
+      "show_issues": true,
+      "show_suggestions": true,
+      "use_emojis": true
+    },
+    "json": {
+      "include_metadata": true,
+      "include_keywords_found": true,
+      "include_analysis_details": true
+    }
+  }
+}
